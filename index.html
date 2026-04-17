@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SmallBizController — CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'Inter', -apple-system, sans-serif;
+
+    /* Theme: Clean (default) */
+    --canvas: oklch(0.99 0.003 90);
+    --surface: oklch(1 0 0);
+    --surface-accent: oklch(0.97 0.015 250);
+    --sidebar-bg: oklch(0.98 0.004 90);
+    --ink: oklch(0.22 0.01 260);
+    --muted-fg: oklch(0.55 0.01 260);
+    --border: oklch(0.92 0.005 260);
+    --chip-bg: oklch(0.95 0.005 260);
+    --nav-hover-bg: oklch(0.95 0.005 260);
+    --nav-active-bg: oklch(0.95 0.01 250);
+    --accent: oklch(0.54 0.14 250);
+    --success: oklch(0.62 0.12 155);
+    --success-fg: oklch(0.42 0.12 155);
+    --warning: oklch(0.72 0.14 75);
+    --warning-fg: oklch(0.50 0.12 60);
+    --danger: oklch(0.58 0.18 25);
+
+    /* Density (default: cozy) */
+    --page-pad: 24px;
+    --card-pad: 16px;
+    --row-pad: 12px 20px;
+    --btn-pad: 6px 12px;
+    --nav-pad: 7px 8px;
+  }
+
+  [data-density="compact"] {
+    --page-pad: 16px;
+    --card-pad: 12px;
+    --row-pad: 8px 20px;
+    --btn-pad: 4px 10px;
+    --nav-pad: 5px 8px;
+  }
+
+  /* Theme: Warm */
+  [data-theme="warm"] {
+    --canvas: oklch(0.985 0.012 75);
+    --surface: oklch(0.997 0.006 75);
+    --surface-accent: oklch(0.96 0.028 55);
+    --sidebar-bg: oklch(0.975 0.018 70);
+    --ink: oklch(0.25 0.02 50);
+    --muted-fg: oklch(0.55 0.02 50);
+    --border: oklch(0.9 0.015 65);
+    --chip-bg: oklch(0.945 0.012 65);
+    --nav-hover-bg: oklch(0.95 0.016 65);
+    --nav-active-bg: oklch(0.93 0.025 60);
+    --accent: oklch(0.58 0.14 35);
+    --success: oklch(0.6 0.12 145);
+    --success-fg: oklch(0.42 0.12 145);
+    --warning: oklch(0.72 0.14 75);
+    --warning-fg: oklch(0.50 0.12 60);
+    --danger: oklch(0.56 0.18 25);
+    --font-display: 'Fraunces', serif;
+  }
+
+  /* Theme: Dense (data-tool style) */
+  [data-theme="dense"] {
+    --canvas: oklch(0.985 0.003 240);
+    --surface: oklch(1 0 0);
+    --surface-accent: oklch(0.96 0.018 260);
+    --sidebar-bg: oklch(0.22 0.01 260);
+    --ink: oklch(0.22 0.01 260);
+    --muted-fg: oklch(0.50 0.01 260);
+    --border: oklch(0.92 0.005 260);
+    --chip-bg: oklch(0.95 0.003 260);
+    --nav-hover-bg: oklch(0.30 0.02 260);
+    --nav-active-bg: oklch(0.32 0.03 260);
+    --accent: oklch(0.62 0.16 260);
+    --success: oklch(0.65 0.15 150);
+    --success-fg: oklch(0.45 0.14 150);
+    --warning: oklch(0.72 0.14 75);
+    --warning-fg: oklch(0.50 0.12 60);
+    --danger: oklch(0.58 0.18 25);
+  }
+
+  [data-theme="dense"] aside {
+    color: oklch(0.92 0.005 260);
+  }
+  [data-theme="dense"] aside * {
+    color: inherit;
+  }
+  [data-theme="dense"] aside .logo-text,
+  [data-theme="dense"] aside button[style*="var(--ink)"] {
+    color: oklch(0.98 0 0) !important;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button { font-family: var(--font-ui); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-fg), transparent 70%);
+    border-radius: 10px; border: 2px solid var(--canvas);
+  }
+
+  @keyframes slideInRight {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Tweaks panel */
+  .tweaks-panel {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 260px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    padding: 14px;
+    z-index: 200;
+    font-family: var(--font-ui);
+  }
+  .tweaks-panel h4 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted-fg);
+    font-weight: 600;
+  }
+  .tweaks-panel label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted-fg);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+  .tweaks-panel .seg {
+    display: flex;
+    padding: 2px;
+    background: var(--chip-bg);
+    border-radius: 6px;
+    gap: 1px;
+    margin-bottom: 12px;
+  }
+  .tweaks-panel .seg button {
+    flex: 1;
+    padding: 5px 8px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted-fg);
+    text-transform: capitalize;
+  }
+  .tweaks-panel .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  window.TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "theme": "clean",
+    "density": "compact"
+  }/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components/data.jsx"></script>
+<script type="text/babel" src="components/primitives.jsx"></script>
+<script type="text/babel" src="components/sidebar.jsx"></script>
+<script type="text/babel" src="components/digest.jsx"></script>
+<script type="text/babel" src="components/leads.jsx"></script>
+<script type="text/babel" src="components/drawer.jsx"></script>
+<script type="text/babel" src="components/prospects.jsx"></script>
+<script type="text/babel" src="components/sync.jsx"></script>
+<script type="text/babel" src="components/connect.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function App() {
+  const [view, setView] = useState(() => localStorage.getItem('sbc.view') || 'digest');
+  const [layout, setLayout] = useState(() => localStorage.getItem('sbc.layout') || 'inbox');
+  const [theme, setTheme] = useState(() => localStorage.getItem('sbc.theme') || window.TWEAK_DEFAULTS.theme);
+  const [density, setDensity] = useState(() => localStorage.getItem('sbc.density') || window.TWEAK_DEFAULTS.density);
+  const [openLead, setOpenLead] = useState(null);
+  const [tweaksOpen, setTweaksOpen] = useState(false);
+
+  useEffect(() => localStorage.setItem('sbc.view', view), [view]);
+  useEffect(() => localStorage.setItem('sbc.layout', layout), [layout]);
+  useEffect(() => {
+    localStorage.setItem('sbc.theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  useEffect(() => {
+    localStorage.setItem('sbc.density', density);
+    document.documentElement.setAttribute('data-density', density);
+  }, [density]);
+
+  // Tweaks mode
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksOpen(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const setTweak = (key, value) => {
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: value } }, '*');
+  };
+
+  const counts = {
+    digest: LEADS.filter(l => l.isNew).length + PROSPECTS.length,
+    leads: LEADS.filter(l => l.isNew).length,
+    prospects: PROSPECTS.length,
+  };
+
+  const handleOpenLead = (lead) => setOpenLead(lead);
+  const jumpTo = (v) => setView(v);
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--canvas)' }}
+         data-screen-label={`SmallBizController · ${view}`}>
+      <Sidebar view={view} setView={setView} counts={counts}/>
+      <main style={{ flex: 1, minWidth: 0, borderLeft: '1px solid var(--border)', marginLeft: -1 }}>
+        {view === 'digest' && <MorningDigest onOpenLead={handleOpenLead} onJumpTo={jumpTo}/>}
+        {view === 'leads' && <LeadsView onOpen={handleOpenLead} layout={layout} setLayout={setLayout}/>}
+        {view === 'prospects' && <ProspectsView/>}
+        {view === 'sync' && <SyncView/>}
+        {view === 'connect' && <ConnectView onFinish={() => setView('digest')}/>}
+        {(view === 'pipeline' || view === 'accounts' || view === 'templates') && (
+          <EmptyComingSoon view={view} onBack={() => setView('digest')}/>
+        )}
+      </main>
+      {openLead && <LeadDrawer lead={openLead} onClose={() => setOpenLead(null)}/>}
+
+      {tweaksOpen && (
+        <div className="tweaks-panel">
+          <h4>Tweaks</h4>
+          <label>Theme</label>
+          <div className="seg">
+            {['clean', 'warm', 'dense'].map(t => (
+              <button
+                key={t}
+                className={theme === t ? 'active' : ''}
+                onClick={() => { setTheme(t); setTweak('theme', t); }}
+              >{t}</button>
+            ))}
+          </div>
+          <label>Density</label>
+          <div className="seg">
+            {['cozy', 'compact'].map(d => (
+              <button
+                key={d}
+                className={density === d ? 'active' : ''}
+                onClick={() => { setDensity(d); setTweak('density', d); }}
+              >{d}</button>
+            ))}
+          </div>
+          <div style={{ fontSize: 10, color: 'var(--muted-fg)', marginTop: 6, lineHeight: 1.5 }}>
+            Leads layout (Inbox / Table / Kanban) toggles inline on the Leads view.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EmptyComingSoon({ view, onBack }) {
+  return (
+    <div style={{ padding: 40, textAlign: 'center', maxWidth: 500, margin: '80px auto' }}>
+      <div style={{ fontSize: 40, opacity: 0.3, marginBottom: 12 }}>◌</div>
+      <div style={{ fontSize: 16, fontWeight: 500, color: 'var(--ink)', textTransform: 'capitalize' }}>
+        {view} — draft
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--muted-fg)', margin: '6px 0 16px' }}>
+        This section isn't wired up yet. The three core flows live under Morning Digest, LinkedIn Leads, and Sales Navigator.
+      </div>
+      <Button variant="secondary" onClick={onBack}>← Back to Digest</Button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
